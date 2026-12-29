@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useMutation } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
@@ -29,8 +30,11 @@ export default function Home() {
         },
       });
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.message || 'Failed to shorten URL', {
+    onError: (error: unknown) => {
+      const message = isAxiosError<{ message?: unknown }>(error)
+        ? error.response?.data?.message
+        : undefined;
+      toast.error(typeof message === 'string' && message ? message : 'Failed to shorten URL', {
         style: {
           borderRadius: '10px',
           background: '#ef4444',
